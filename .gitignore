@@ -1,0 +1,11 @@
+.vagrant/
+*.box
+*.vdi
+*.vmdk
+*.vhd
+*.qcow2
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+.~lock.*#
