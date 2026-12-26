@@ -83,6 +83,9 @@ if [[ "${NET1_IFACE}" == "${NET2_IFACE}" ]]; then
     exit 1
 fi
 
+
+bash /vagrant/provisioning/bind-mount.sh
+
 # Початкові параметри мережевої поведінки Router.
 cat > /etc/sysctl.d/90-christmas-mashup-router.conf <<'EOF'
 net.ipv4.ip_forward = 0
