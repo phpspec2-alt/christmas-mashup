@@ -5,7 +5,7 @@ Vagrant.configure("2") do |config|
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
     "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
-    "router" => { hostname: "router",      checks: ["bind-mount.sh"] },
+    "router" => { hostname: "router", checks: ["bind-mount.sh", "easter-eggs.sh"] },
     "vm3"    => { hostname: "vm3-target",  checks: [] },
     }
 
@@ -52,6 +52,16 @@ Vagrant.configure("2") do |config|
       # Доставка перевірок, призначених саме цій ВМ
       cfg[:checks].each do |check|
         vm.vm.provision "file", source: "../checks/#{check}", destination: "/home/vagrant/#{check}"
+      end
+
+      if name == "router"
+        %w[renderer.py frames.py runner.sh].each do |f|
+          vm.vm.provision "file", source: "../tasks/easter-eggs/#{f}", destination: "/home/vagrant/easter-eggs/#{f}"
+        end
+        %w[network-reset.sh mashup-clock].each do |f|
+          vm.vm.provision "file", source: "../tasks/easter-eggs/пасхалки_роутер/#{f}", destination: "/home/vagrant/easter-eggs/#{f}"
+        end
+        vm.vm.provision "shell", path: "provisioning/easter-eggs.sh"
       end
 
       vm.vm.provision "shell", privileged: true, path: "provisioning/install-checks.sh",
