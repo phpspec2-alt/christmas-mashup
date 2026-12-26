@@ -1,80 +1,72 @@
-
 Vagrant.configure("2") do |config|
   config.vm.box = "oraclelinux/9"
   config.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/9.json"
 
-  # VM1 — entry point
-  config.vm.define "vm1" do |vm|
-    vm.vm.hostname = "vm1-entry"
+  # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
+  machines = {
+    "vm1"    => { hostname: "vm1-entry",   checks: [] },
+    "router" => { hostname: "router",      checks: ["bind-mount.sh"] },
+    "vm3"    => { hostname: "vm3-target",  checks: [] },
+    }
 
-    vm.vm.provider "virtualbox" do |vb|
-      vb.memory = 2048
-      vb.cpus = 1
+  machines.each do |name, cfg|
+    config.vm.define name do |vm|
+      vm.vm.hostname = cfg[:hostname]
+
+      vm.vm.provider "virtualbox" do |vb|
+        vb.memory = 2048
+        vb.cpus = 1
+      end
+
+      # NIC 1 — NAT (managed by Vagrant)
+
+      case name
+      when "vm1"
+        vm.vm.network "private_network",
+          ip: "192.168.56.10",
+          netmask: "255.255.255.252",
+          virtualbox__intnet: "lab_net1",
+          mac: "020000000101"
+      when "router"
+        vm.vm.network "private_network",
+          ip: "192.168.56.201",
+          netmask: "255.255.255.128",
+          virtualbox__intnet: "lab_net1",
+          mac: "020000000201"
+        vm.vm.network "private_network",
+          ip: "192.168.57.1",
+          netmask: "255.255.255.128",
+          virtualbox__intnet: "lab_net2",
+          mac: "020000000202"
+      when "vm3"
+        vm.vm.network "private_network",
+          ip: "192.168.57.10",
+          netmask: "255.255.255.128",
+          virtualbox__intnet: "lab_net2",
+          mac: "020000000302"
+      end
+
+      # Доставка run-checks.sh на кожну ВМ
+      vm.vm.provision "file", source: "../checks/run-checks.sh", destination: "/home/vagrant/run-checks.sh"
+
+      # Доставка перевірок, призначених саме цій ВМ
+      cfg[:checks].each do |check|
+        vm.vm.provision "file", source: "../checks/#{check}", destination: "/home/vagrant/#{check}"
+      end
+
+      vm.vm.provision "shell", privileged: true, path: "provisioning/install-checks.sh",
+        args: [cfg[:hostname], *cfg[:checks]]
+
+      # Налаштування ВМ (як і раніше)
+      vm.vm.provision "shell", path: "provisioning/common.sh"
+      case name
+      when "vm1"
+        vm.vm.provision "shell", path: "provisioning/vm1.sh"
+      when "router"
+        vm.vm.provision "shell", path: "provisioning/router.sh"
+      when "vm3"
+        vm.vm.provision "shell", path: "provisioning/vm3.sh"
+      end
     end
-
-    # NIC 1 — NAT (managed by Vagrant)
-
-    # NIC 2 — lab_net1
-    vm.vm.network "private_network",
-      ip: "192.168.56.10",
-      netmask: "255.255.255.252",
-      virtualbox__intnet: "lab_net1",
-      mac: "020000000101"
-
-    vm.vm.provision "shell", path: "provisioning/common.sh"
-    vm.vm.provision "shell", path: "provisioning/vm1.sh"
-  end
-
-
-  # VM2 — Router
-  config.vm.define "router" do |vm|
-    vm.vm.hostname = "router"
-
-    vm.vm.provider "virtualbox" do |vb|
-      vb.memory = 2048
-      vb.cpus = 1
-    end
-
-    # NIC 1 — NAT (managed by Vagrant)
-
-    # NIC 2 — lab_net1
-    vm.vm.network "private_network",
-      ip: "192.168.56.201",
-      netmask: "255.255.255.128",
-      virtualbox__intnet: "lab_net1",
-      mac: "020000000201"
-
-    # NIC 3 — lab_net2
-    vm.vm.network "private_network",
-      ip: "192.168.57.1",
-      netmask: "255.255.255.128",
-      virtualbox__intnet: "lab_net2",
-      mac: "020000000202"
-
-    vm.vm.provision "shell", path: "provisioning/common.sh"
-    vm.vm.provision "shell", path: "provisioning/router.sh"
-  end
-
-
-  # VM3 — target
-  config.vm.define "vm3" do |vm|
-    vm.vm.hostname = "vm3-target"
-
-    vm.vm.provider "virtualbox" do |vb|
-      vb.memory = 2048
-      vb.cpus = 1
-    end
-
-    # NIC 1 — NAT (managed by Vagrant)
-
-    # NIC 2 — lab_net2
-    vm.vm.network "private_network",
-      ip: "192.168.57.10",
-      netmask: "255.255.255.128",
-      virtualbox__intnet: "lab_net2",
-      mac: "020000000302"
-
-    vm.vm.provision "shell", path: "provisioning/common.sh"
-    vm.vm.provision "shell", path: "provisioning/vm3.sh"
   end
 end

@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-CHECK_DIR=/usr/local/libexec/ny-checks
+BASE_DIR=/usr/local/libexec/ny-checks
+HOST_DIR="$BASE_DIR/$(hostname -s)"
 status=0
 
-for check in "$CHECK_DIR"/*.sh; do
-    [ -e "$check" ] || { echo "Перевірки не знайдено в $CHECK_DIR"; exit 1; }
+shopt -s nullglob
+checks=("$HOST_DIR"/*.sh)
+shopt -u nullglob
+
+if [ "${#checks[@]}" -eq 0 ]; then
+    echo "Для цієї ВМ ($(hostname -s)) перевірок немає."
+    exit 0
+fi
+
+for check in "${checks[@]}"; do
     name=$(basename "$check" .sh)
-    if bash "$check" >/dev/null 2>&1; then
+    if timeout 10 bash "$check"; then
         echo "$name: PASS"
     else
         echo "$name: FAIL"
