@@ -29,4 +29,10 @@ cd christmas-mashup/infrastructure
 vagrant up
 ```
 
-Інструкції з розгортання віртуальних машин наведені в розділі про інфраструктуру проєкту.
+Після цього кожен зможе працювати зі своїми машинами:
+```bash
+vagrant status
+vagrant ssh vm1
+vagrant ssh router
+vagrant ssh vm3
+```
