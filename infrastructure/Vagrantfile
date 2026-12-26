@@ -4,7 +4,7 @@ Vagrant.configure("2") do |config|
 
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
-    "vm1"    => { hostname: "vm1-entry",   checks: [] },
+    "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
     "router" => { hostname: "router",      checks: ["bind-mount.sh"] },
     "vm3"    => { hostname: "vm3-target",  checks: [] },
     }
@@ -62,6 +62,7 @@ Vagrant.configure("2") do |config|
       case name
       when "vm1"
         vm.vm.provision "shell", path: "provisioning/vm1.sh"
+        vm.vm.provision "shell", path: "provisioning/etc-services.sh"
       when "router"
         vm.vm.provision "shell", path: "provisioning/router.sh"
       when "vm3"
