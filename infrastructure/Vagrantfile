@@ -3,6 +3,7 @@ Vagrant.configure("2") do |config|
   config.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/9.json"
 
   CHECKS_DIR = File.expand_path("../checks", __dir__)
+  FILES_DIR = File.expand_path("files", __dir__)
 
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
@@ -58,10 +59,10 @@ Vagrant.configure("2") do |config|
 
       if name == "router"
         %w[renderer.py frames.py runner.sh].each do |f|
-          vm.vm.provision "file", source: "../tasks/easter-eggs/#{f}", destination: "/home/vagrant/easter-eggs/#{f}"
+          vm.vm.provision "file", source: File.join(FILES_DIR, "easter-eggs", f), destination: "/home/vagrant/easter-eggs/#{f}"
         end
         %w[network-reset.sh mashup-clock].each do |f|
-          vm.vm.provision "file", source: "../tasks/easter-eggs/пасхалки_роутер/#{f}", destination: "/home/vagrant/easter-eggs/#{f}"
+          vm.vm.provision "file", source: File.join(FILES_DIR, "easter-eggs", f), destination: "/home/vagrant/easter-eggs/#{f}"
         end
         vm.vm.provision "shell", path: "provisioning/easter-eggs.sh"
       end
