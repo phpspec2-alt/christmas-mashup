@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -37,6 +36,22 @@ sshd -t
 # Увімкнення SSH-сервера
 systemctl enable --now sshd
 systemctl reload sshd
+
+# --- [НОВОРІЧНІ АЛІАСИ] ---
+# Глобальний файл для всіх інтерактивних сесій; обмежено користувачем student,
+# щоб не змінювати поведінку root і системних скриптів.
+install -d -m 0755 /etc/profile.d
+install -m 0644 /dev/stdin /etc/profile.d/christmas-mashup-aliases.sh <<'EOF'
+# Новорічні аліаси (лише для student в інтерактивних сесіях)
+[[ $- == *i* && $USER == student ]] || return 0
+
+alias ls='echo "Хочеш знайти подарунок? Шукай краще!"; ls'
+alias clear='clear; echo "Від Санти нічого не приховаєш!"'
+alias pwd='echo "Ти заблукав? Навіть GPS не допоможе!"; pwd'
+alias whoami='echo "Ельф на випробувальному терміні"; whoami'
+alias df='echo "Місце для подарунків ще є?"; df -h'
+EOF
+
 
 echo "[common] Configuration completed successfully"
 
