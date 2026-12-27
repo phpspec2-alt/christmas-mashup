@@ -57,6 +57,10 @@ nmcli connection add \
 
 nmcli connection up "${PROFILE}"
 
+# Налаштування під окремі завдання
+bash /vagrant/provisioning/change-ip-setup.sh
+bash /vagrant/provisioning/dak-router-setup.sh
+
 echo
 echo "=== VM1 network interfaces ==="
 ip -br address

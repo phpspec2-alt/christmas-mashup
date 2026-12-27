@@ -83,8 +83,11 @@ if [[ "${NET1_IFACE}" == "${NET2_IFACE}" ]]; then
     exit 1
 fi
 
-
+# Налаштування окремих завдань для цієї ВМ
 bash /vagrant/provisioning/bind-mount.sh
+# Завдання DAK: пароль student на роутері
+bash /vagrant/provisioning/dak-router-password.sh
+
 
 # Початкові параметри мережевої поведінки Router.
 cat > /etc/sysctl.d/90-christmas-mashup-router.conf <<'EOF'

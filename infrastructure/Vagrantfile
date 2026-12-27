@@ -2,6 +2,8 @@ Vagrant.configure("2") do |config|
   config.vm.box = "oraclelinux/9"
   config.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/9.json"
 
+  CHECKS_DIR = File.expand_path("../checks", __dir__)
+
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
     "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
@@ -47,11 +49,11 @@ Vagrant.configure("2") do |config|
       end
 
       # Доставка run-checks.sh на кожну ВМ
-      vm.vm.provision "file", source: "../checks/run-checks.sh", destination: "/home/vagrant/run-checks.sh"
+      vm.vm.provision "file", source: File.join(CHECKS_DIR, "run-checks.sh"), destination: "/home/vagrant/run-checks.sh"
 
       # Доставка перевірок, призначених саме цій ВМ
       cfg[:checks].each do |check|
-        vm.vm.provision "file", source: "../checks/#{check}", destination: "/home/vagrant/#{check}"
+        vm.vm.provision "file", source: File.join(CHECKS_DIR, check), destination: "/home/vagrant/#{check}"
       end
 
       if name == "router"
