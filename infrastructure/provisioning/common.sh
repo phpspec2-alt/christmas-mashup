@@ -38,20 +38,21 @@ systemctl enable --now sshd
 systemctl reload sshd
 
 # --- [НОВОРІЧНІ АЛІАСИ] ---
-# Глобальний файл для всіх інтерактивних сесій; обмежено користувачем student,
-# щоб не змінювати поведінку root і системних скриптів.
-install -d -m 0755 /etc/profile.d
-install -m 0644 /dev/stdin /etc/profile.d/christmas-mashup-aliases.sh <<'EOF'
+# Повідомлення йдуть у stderr, щоб не ламати пайпи та перенаправлення.
+cat > /etc/profile.d/zz-christmas-mashup-aliases.sh <<'EOF'
 # Новорічні аліаси (лише для student в інтерактивних сесіях)
-[[ $- == *i* && $USER == student ]] || return 0
+[[ $- == *i* && "$(id -un)" == "student" ]] || return 0
 
-alias ls='echo "Хочеш знайти подарунок? Шукай краще!"; ls'
-alias clear='clear; echo "Від Санти нічого не приховаєш!"'
-alias pwd='echo "Ти заблукав? Навіть GPS не допоможе!"; pwd'
-alias whoami='echo "Ельф на випробувальному терміні"; whoami'
-alias df='echo "Місце для подарунків ще є?"; df -h'
+alias ls='echo "Хочеш знайти подарунок? Шукай краще!" >&2; ls'
+alias clear='clear; echo "Від Санти нічого не приховаєш!" >&2'
+alias pwd='echo "Ти заблукав? Навіть GPS не допоможе!" >&2; pwd'
+alias whoami='echo "Ельф на випробувальному терміні" >&2; whoami'
+alias df='echo "Місце для подарунків ще є?" >&2; df -h'
 EOF
+chmod 0644 /etc/profile.d/zz-christmas-mashup-aliases.sh
 
+echo "[common] Налаштування пасхалки ps"
+bash /vagrant/provisioning/easter-ps.sh
 
 echo "[common] Configuration completed successfully"
 
