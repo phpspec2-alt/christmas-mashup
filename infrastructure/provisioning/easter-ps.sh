@@ -28,7 +28,6 @@ ps() {
     done
     if (( all && $# > 0 )) && [[ "$letters" == *[ae]* ]]; then
         echo "Навіть тролі знають не лише одну команду!" >&2
-        return 1
     fi
     command ps "$@"
 }
