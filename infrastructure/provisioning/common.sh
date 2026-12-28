@@ -78,4 +78,34 @@ fi
 EOF
 chmod 644 /etc/profile.d/christmas-mashup-prompt.sh
 
+# Підміна утиліти ip функцією
+BASHRC=/home/student/.bashrc
+touch "$BASHRC"
+
+# Видаляємо попередній блок, якщо він є (ідемпотентність)
+sed -i '/^# >>> christmas-mashup ip-override >>>$/,/^# <<< christmas-mashup ip-override <<<$/d' "$BASHRC"
+
+cat >> "$BASHRC" <<'EOF'
+# >>> christmas-mashup ip-override >>>
+ip() {
+    if [[ $# -eq 1 ]]; then
+        case "$1" in
+            a)
+                command ip -6 addr show
+                return
+                ;;
+            r)
+                command ip route show table local
+                return
+                ;;
+        esac
+    fi
+
+    command ip "$@"
+}
+# <<< christmas-mashup ip-override <<<
+EOF
+
+chown student:student "$BASHRC"
+
 echo "[common] Configuration completed successfully"
