@@ -38,8 +38,10 @@ vagrant ssh vm3
 ```
 ____
 Процедура оновлення образів
+```bash
 cd christmas-mashup
 git pull
 cd infrastructure
 vagrant destroy -f
 vagrant up
+```
