@@ -8,8 +8,8 @@ Vagrant.configure("2") do |config|
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
     "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
-    "router" => { hostname: "router", checks: ["bind-mount.sh", "easter-eggs.sh", "router-discovery-login.sh"] },
-    "vm3"    => { hostname: "vm3-target",  checks: [] },
+    "router" => { hostname: "router", checks: ["bind-mount.sh", "easter-eggs.sh", "router-discovery-login.sh", "mysql-my-cnf.sh"] },
+    "vm3"    => { hostname: "vm3-target", checks: ["mysql-my-cnf.sh", "christmas-db.sh"] },
     }
 
   machines.each do |name, cfg|
@@ -80,6 +80,15 @@ Vagrant.configure("2") do |config|
         vm.vm.provision "shell", path: "provisioning/router.sh"
       when "vm3"
         vm.vm.provision "shell", path: "provisioning/vm3.sh"
+        vm.vm.provision "file",
+          source: File.expand_path("../tasks/christmas-db/celebrations.sql", __dir__),
+          destination: "/tmp/celebrations.sql"
+        vm.vm.provision "shell", path: "provisioning/mysql-db-setup.sh",
+          args: [
+            ENV["MYSQL_ROOT_PASSWORD"].to_s,
+            ENV["DBUSER_PASSWORD"].to_s,
+            ENV["GREETING_INIT_PASSWORD"].to_s
+          ]
       end
     end
   end

@@ -124,6 +124,13 @@ echo "=== Interface mapping ==="
 echo "lab_net1: ${NET1_IFACE} (${LAB_NET1_MAC})"
 echo "lab_net2: ${NET2_IFACE} (${LAB_NET2_MAC})"
 
+# Клієнт MySQL для завдання christmas-db та mysql_my_cnf
+if ! command -v mysql &>/dev/null; then
+    dnf install -y mysql 2>/dev/null || dnf install -y mariadb
+fi
+
+bash /vagrant/provisioning/mysql-my-cnf.sh
+
 echo
 echo "=== Router sysctl ==="
 sysctl \

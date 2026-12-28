@@ -64,6 +64,27 @@ echo
 echo "=== Routing table ==="
 ip route
 
+# Сервер MySQL (Percona) — має бути встановлений до налаштування мережі.
+bash /vagrant/provisioning/mysql-server.sh
+
+# Мережевий доступ до MySQL з роутера (TCP, не лише сокет).
+MYSQL_CONF_DIR="/etc/my.cnf.d"
+install -d -m 0755 "$MYSQL_CONF_DIR"
+cat > "${MYSQL_CONF_DIR}/90-christmas-mashup-network.cnf" <<'EOF'
+[mysqld]
+bind-address = 192.168.57.10
+EOF
+
+# Відкриваємо 3306 лише для lab_net2 (роутер).
+if systemctl is-active --quiet firewalld; then
+    firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address="192.168.57.1" port port="3306" protocol="tcp" accept'
+    firewall-cmd --reload
+fi
+
+systemctl restart mysqld
+
+# Клієнт MySQL і навчальна поломка .my.cnf.
+bash /vagrant/provisioning/mysql-my-cnf.sh
+
 echo
 echo "VM3 provisioning completed."
-
