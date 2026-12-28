@@ -62,7 +62,7 @@ HOST_NAME="${1:-$(hostname -s)}"
 case "${HOST_NAME}" in
     vm1-entry)   PROMPT_COLOR='1;32' ;;
     router)      PROMPT_COLOR='1;33' ;;
-    vm3-target)  PROMPT_COLOR='1;36' ;;
+    vm3-target)  PROMPT_COLOR='1;94' ;;
     *)           PROMPT_COLOR='1;37' ;;
 esac
 
