@@ -65,6 +65,8 @@ fi
 
 # Створення користувачів та налаштування прав.
 "${MYSQL_ROOT[@]}" <<EOF
+SET PERSIST validate_password.policy = 'LOW';
+SET PERSIST validate_password.length = 4;
 CREATE USER IF NOT EXISTS 'dbuser'@'%' IDENTIFIED BY '${DBUSER_PASSWORD}';
 ALTER USER 'dbuser'@'%' IDENTIFIED BY '${DBUSER_PASSWORD}';
 GRANT SELECT ON celebrations.* TO 'dbuser'@'%';
