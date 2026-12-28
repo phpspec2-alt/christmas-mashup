@@ -1,6 +1,6 @@
 #!/bin/bash
 
-ANSWER_FILE="/home/student/christmas.txt"
+ANSWER_FILE="/tmp/christmas.txt"
 
 if [ ! -f "$ANSWER_FILE" ]; then
     echo "FAIL"
