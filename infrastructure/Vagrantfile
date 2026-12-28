@@ -4,6 +4,7 @@ Vagrant.configure("2") do |config|
 
   CHECKS_DIR = File.expand_path("../checks", __dir__)
   FILES_DIR = File.expand_path("files", __dir__)
+  HINTS_DIR = File.expand_path("../tasks/mashup-hints", __dir__)
 
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
@@ -55,6 +56,23 @@ Vagrant.configure("2") do |config|
       # Доставка перевірок, призначених саме цій ВМ
       cfg[:checks].each do |check|
         vm.vm.provision "file", source: File.join(CHECKS_DIR, check), destination: "/home/vagrant/#{check}"
+      end
+
+      # Встановлення системи підказок на VM1 та роутері
+      if name == "vm1" || name == "router"
+        vm.vm.provision "shell", inline: <<-SHELL
+        mkdir -p /home/vagrant/mashup-hints
+        chown vagrant:vagrant /home/vagrant/mashup-hints
+        SHELL
+
+        %w[hint setup_hints.sh].each do |f|
+          vm.vm.provision "file",
+              source: File.join(HINTS_DIR, f),
+              destination: "/home/vagrant/mashup-hints/#{f}"
+        end
+
+        vm.vm.provision "shell", privileged: true,
+            inline: "bash /home/vagrant/mashup-hints/setup_hints.sh"
       end
 
       if name == "router"
