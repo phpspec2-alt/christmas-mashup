@@ -1,0 +1,4 @@
+[client]
+user=greeting_init
+password=GreetingInit123!
+protocol=socket

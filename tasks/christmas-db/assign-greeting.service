@@ -1,0 +1,11 @@
+[Unit]
+Description=Assign random Christmas greeting
+Requires=mysqld.service
+After=mysqld.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/mashup/christmas/assign_greeting.sh
+
+[Install]
+WantedBy=multi-user.target
