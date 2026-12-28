@@ -58,7 +58,7 @@ TREE
 
             printf '\033[1;36mВаше ім’я та прізвище: \033[0m'
 
-            if ! IFS= read -r PLAYER_NAME; then
+            if ! IFS= read -e -r PLAYER_NAME; then
                 echo
                 echo "Санта все ще чекає на ваше ім’я!"
                 sleep 1
