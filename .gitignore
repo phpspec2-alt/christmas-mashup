@@ -10,3 +10,4 @@ __pycache__/
 .DS_Store
 .~lock.*#
 project-source.txt
+tests-vital.txt
