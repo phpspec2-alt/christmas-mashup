@@ -71,7 +71,7 @@ Vagrant.configure("2") do |config|
         args: [cfg[:hostname], *cfg[:checks]]
 
       # Налаштування ВМ (як і раніше)
-      vm.vm.provision "shell", path: "provisioning/common.sh"
+      vm.vm.provision "shell", path: "provisioning/common.sh", args: [cfg[:hostname]]
       case name
       when "vm1"
         vm.vm.provision "shell", path: "provisioning/vm1.sh"

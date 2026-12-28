@@ -54,5 +54,28 @@ chmod 0644 /etc/profile.d/zz-christmas-mashup-aliases.sh
 echo "[common] Налаштування пасхалки ps"
 bash /vagrant/provisioning/easter-ps.sh
 
-echo "[common] Configuration completed successfully"
+echo "[common] Configuring colored prompt"
 
+# Колір PS1 залежить від імені ВМ, яке передає Vagrantfile (vm1-entry, router, vm3-target)
+HOST_NAME="${1:-$(hostname -s)}"
+
+case "${HOST_NAME}" in
+    vm1-entry)   PROMPT_COLOR='1;32' ;;
+    router)      PROMPT_COLOR='1;33' ;;
+    vm3-target)  PROMPT_COLOR='1;36' ;;
+    *)           PROMPT_COLOR='1;37' ;;
+esac
+
+cat > /etc/profile.d/christmas-mashup-prompt.sh <<EOF
+# Кольоровий PS1 для інтерактивних оболонок
+if [[ \$- == *i* ]]; then
+    if [ "\$(id -u)" -eq 0 ]; then
+        PS1='\[\e[1;31m\]\u@\h\[\e[0m\]:\[\e[${PROMPT_COLOR}m\]\w\[\e[0m\]# '
+    else
+        PS1='\[\e[${PROMPT_COLOR}m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]\$ '
+    fi
+fi
+EOF
+chmod 644 /etc/profile.d/christmas-mashup-prompt.sh
+
+echo "[common] Configuration completed successfully"
