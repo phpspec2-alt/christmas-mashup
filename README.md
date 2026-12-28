@@ -36,3 +36,10 @@ vagrant ssh vm1
 vagrant ssh router
 vagrant ssh vm3
 ```
+____
+Процедура оновлення образів
+cd christmas-mashup
+git pull
+cd infrastructure
+vagrant destroy -f
+vagrant up
