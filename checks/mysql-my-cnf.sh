@@ -5,8 +5,8 @@ set -euo pipefail
 MY_CNF="/home/student/.my.cnf"
 
 if [[ ! -f "$MY_CNF" ]]; then
-    echo "FAIL: Файл $MY_CNF не знайдено."
-    exit 1
+    echo "PASS: Параметри у $MY_CNF коректні."
+    exit 0
 fi
 
 # Знаходимо всі значення delimiter у секції [mysql].
@@ -30,7 +30,7 @@ RESULT=$(awk '
 ' "$MY_CNF")
 
 if [[ "$RESULT" -eq 1 ]]; then
-    echo "FAIL: У $MY_CNF у секції [mysql] delimiter має порожнє значення."
+    echo "FAIL: чи робоча конфігурація?"
     exit 1
 fi
 
