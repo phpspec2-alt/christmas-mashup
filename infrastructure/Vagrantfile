@@ -8,7 +8,7 @@ Vagrant.configure("2") do |config|
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
     "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
-    "router" => { hostname: "router", checks: ["bind-mount.sh", "easter-eggs.sh", "router-discovery-login.sh", "mysql-my-cnf.sh"] },
+    "router" => { hostname: "router", checks: ["db-access.sh", "easter-eggs.sh", "router-discovery-login.sh", "mysql-my-cnf.sh"] },
     "vm3"    => { hostname: "vm3-target", checks: ["mysql-my-cnf.sh", "christmas-db.sh"] },
     }
 
