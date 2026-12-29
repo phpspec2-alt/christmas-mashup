@@ -59,9 +59,9 @@ git status
 
 ```bash
 git fetch origin
-git checkout "Grading Revised"
+git checkout review/grading-revised
 ```
-Команда git fetch origin оновлює список віддалених гілок. Якщо гілка є лише на віддаленому репозиторії, git checkout створить локальну гілку, яка відстежує origin/Grading Revised.
+Команда git fetch origin оновлює список віддалених гілок. Якщо гілка є лише на віддаленому репозиторії, git checkout створить локальну гілку, яка відстежує origin/review/grading-revised.
 
 Після цього оновити її до останньої версії:
 
