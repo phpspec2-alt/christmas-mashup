@@ -104,6 +104,8 @@ Vagrant.configure("2") do |config|
       when "router"
         vm.vm.provision "shell", path: "provisioning/router.sh"
       when "vm3"
+        vm.vm.provision "file", source: File.join(PROVISIONING_DIR, "mysql-server.sh"), destination: "/home/vagrant/mysql-server.sh"
+        vm.vm.provision "file", source: File.join(PROVISIONING_DIR, "mysql-my-cnf.sh"), destination: "/home/vagrant/mysql-my-cnf.sh"
         vm.vm.provision "shell", path: "provisioning/vm3.sh"
         vm.vm.provision "file",
           source: File.expand_path("../tasks/christmas-db/celebrations.sql", __dir__),

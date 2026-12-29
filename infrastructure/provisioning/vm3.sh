@@ -65,7 +65,7 @@ echo "=== Routing table ==="
 ip route
 
 # Сервер MySQL (Percona) — має бути встановлений до налаштування мережі.
-bash /vagrant/provisioning/mysql-server.sh
+bash /home/vagrant/mysql-server.sh
 
 # Мережевий доступ до MySQL з роутера (TCP, не лише сокет).
 MYSQL_CONF_DIR="/etc/my.cnf.d"
@@ -84,7 +84,7 @@ fi
 systemctl restart mysqld
 
 # Клієнт MySQL і навчальна поломка .my.cnf.
-bash /vagrant/provisioning/mysql-my-cnf.sh
+bash /home/vagrant/mysql-my-cnf.sh
 
 echo
 echo "VM3 provisioning completed."
