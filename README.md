@@ -30,18 +30,41 @@ vagrant up
 ```
 
 Після цього кожен зможе працювати зі своїми машинами:
+
 ```bash
 vagrant status
 vagrant ssh vm1
 vagrant ssh router
 vagrant ssh vm3
 ```
-____
-Процедура оновлення образів
+
+### Процедура оновлення образів
+
 ```bash
 cd christmas-mashup
 git pull
 cd infrastructure
 vagrant destroy -f
 vagrant up
+```
+### Процедура використання гілки розробки
+
+Спочатку треба переконатися, що в робочій копії немає незакомічених змін, які можуть завадити перемиканню:
+
+```bash
+git status
+```
+
+Далі переключитися на гілку:
+
+```bash
+git fetch origin
+git checkout "Grading Revised"
+```
+Команда git fetch origin оновлює список віддалених гілок. Якщо гілка є лише на віддаленому репозиторії, git checkout створить локальну гілку, яка відстежує origin/Grading Revised.
+
+Після цього оновити її до останньої версії:
+
+```bash
+git pull
 ```
