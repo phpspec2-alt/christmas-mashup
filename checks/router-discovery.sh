@@ -14,7 +14,7 @@ done
 [[ -n "$iface" ]] || { echo "FAIL"; exit 1; }
 
 has_lab_address=0
-while read -r _ _ addr _; do
+while read -r _ _ _ addr _; do
     ip_only="${addr%/*}"
     IFS=. read -r a b c d <<< "$ip_only"
     if [[ "$a.$b.$c" == "192.168.56" ]] && (( d >= 129 && d <= 254 )) && [[ "$ip_only" != "$ROUTER_IP" ]]; then
