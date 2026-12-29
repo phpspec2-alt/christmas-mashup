@@ -56,6 +56,10 @@ nmcli connection add \
 
 nmcli connection up "${PROFILE}"
 
+# Store the expected router address for the discovery checker.
+printf '%s\n' '192.168.56.201' > /usr/local/libexec/ny-checks/router.expected
+chmod 600 /usr/local/libexec/ny-checks/router.expected
+
 # Налаштування під окремі завдання
 bash /vagrant/provisioning/change-ip-setup.sh
 bash /vagrant/provisioning/dak-router-setup.sh

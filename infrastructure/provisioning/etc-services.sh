@@ -13,3 +13,11 @@ fi
 
 # Прибрати можливий старий файл відповіді перед початком завдання
 rm -f /tmp/student/answer.txt
+
+# Calculate the expected answer at provisioning time.
+EXPECTED_REGEX='^[^#[:space:]]+[[:space:]]+[1-9][0-9]{2}/udp([[:space:]]|$)'
+
+grep -Ec "$EXPECTED_REGEX" /etc/services \
+    > /usr/local/libexec/ny-checks/etc-services.expected
+
+chmod 600 /usr/local/libexec/ny-checks/etc-services.expected
