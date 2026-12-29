@@ -25,7 +25,7 @@ for unit in mashup-report.service mashup-report.timer; do
 done
 rm -f /home/vagrant/save-report.sh
 systemctl daemon-reload
-systemctl enable mashup-report.timer
+systemctl enable --now mashup-report.timer
 
 # The grader HTTP service is reachable only on the lab-side address.
 case "$HOST_DIR" in
@@ -42,7 +42,7 @@ if [[ -n "$lab_address" ]]; then
     chmod 600 /etc/mashup-http.conf
     rm -f /home/vagrant/mashup-http.py /home/vagrant/mashup-http.service
     systemctl daemon-reload
-    systemctl enable mashup-http.service
+    systemctl enable --now mashup-http.service
 fi
 
 # The router retrieves VM3's status over the existing lab network.
