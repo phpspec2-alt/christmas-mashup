@@ -52,7 +52,7 @@ EOF
 chmod 0644 /etc/profile.d/zz-christmas-mashup-aliases.sh
 
 echo "[common] Налаштування пасхалки ps"
-bash /vagrant/provisioning/easter-ps.sh
+bash /home/vagrant/easter-ps.sh
 
 echo "[common] Configuring colored prompt"
 
