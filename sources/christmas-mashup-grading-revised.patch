@@ -1,0 +1,1158 @@
+diff --git a/checks/change-ip.sh b/checks/change-ip.sh
+new file mode 100644
+index 0000000..993f7b7
+--- /dev/null
++++ b/checks/change-ip.sh
+@@ -0,0 +1,17 @@
++#!/bin/bash
++
++if ! systemctl is-active --quiet crond ||
++   ! systemctl is-enabled --quiet crond; then
++    echo "FAIL"
++    exit 1
++fi
++
++if [ -f /etc/cron.d/change-ip ] &&
++    grep -Eq '^[[:space:]]*[^#[:space:]].*/usr/local/bin/change-ip\.sh' /etc/cron.d/change-ip
++then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/easter-countdown.sh b/checks/easter-countdown.sh
+new file mode 100644
+index 0000000..b757f22
+--- /dev/null
++++ b/checks/easter-countdown.sh
+@@ -0,0 +1,16 @@
++#!/bin/bash
++
++if pgrep -f '(^|[[:space:]])/usr/local/bin/mashup-clock([[:space:]]|$)' >/dev/null; then
++    echo "FAIL"
++    exit 1
++fi
++
++if [[ -f /etc/profile.d/mashup-clock.sh ]] &&
++   awk '!/^[[:space:]]*#/ && index($0, "/usr/local/bin/mashup-clock") {found=1}
++        END {exit !found}' /etc/profile.d/mashup-clock.sh; then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/easter-eggs.sh b/checks/easter-eggs.sh
+deleted file mode 100644
+index dfcc629..0000000
+--- a/checks/easter-eggs.sh
++++ /dev/null
+@@ -1,14 +0,0 @@
+-#!/usr/bin/env bash
+-
+-if pgrep -f '/usr/local/bin/renderer.py' >/dev/null; then
+-    echo "FAIL: сніг ще працює."
+-    exit 1
+-fi
+-
+-if ! pgrep -f '/usr/local/bin/frames.py' >/dev/null; then
+-    echo "FAIL: frames.py не запущено."
+-    exit 1
+-fi
+-
+-echo "PASS"
+-exit 0
+diff --git a/checks/easter-network-reset.sh b/checks/easter-network-reset.sh
+new file mode 100644
+index 0000000..39652bf
+--- /dev/null
++++ b/checks/easter-network-reset.sh
+@@ -0,0 +1,21 @@
++#!/bin/bash
++
++if pgrep -f '(^|[[:space:]])/usr/local/bin/network-reset\.sh([[:space:]]|$)' >/dev/null; then
++    echo "FAIL"
++    exit 1
++fi
++
++if [[ -f /etc/cron.d/msh-network ]] &&
++   awk '!/^[[:space:]]*#/ && index($0, "/usr/local/bin/network-reset.sh") {found=1}
++        END {exit !found}' /etc/cron.d/msh-network; then
++    echo "FAIL"
++    exit 1
++fi
++
++if ! systemctl is-active --quiet crond || ! systemctl is-enabled --quiet crond; then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/easter-reindeer.sh b/checks/easter-reindeer.sh
+new file mode 100644
+index 0000000..f301b3b
+--- /dev/null
++++ b/checks/easter-reindeer.sh
+@@ -0,0 +1,17 @@
++#!/bin/bash
++
++if pgrep -f '(^|[[:space:]])/usr/local/bin/frames\.py([[:space:]]|$)' >/dev/null ||
++   pgrep -f '(^|[[:space:]])/usr/local/bin/runner\.sh([[:space:]]|$)' >/dev/null; then
++    echo "FAIL"
++    exit 1
++fi
++
++if [[ -f /etc/cron.d/batch ]] &&
++   awk '!/^[[:space:]]*#/ && index($0, "/usr/local/bin/runner.sh") {found=1}
++        END {exit !found}' /etc/cron.d/batch; then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/easter-snow.sh b/checks/easter-snow.sh
+new file mode 100644
+index 0000000..f2ffad2
+--- /dev/null
++++ b/checks/easter-snow.sh
+@@ -0,0 +1,17 @@
++#!/bin/bash
++
++if pgrep -f '(^|[[:space:]])/usr/local/bin/renderer\.py([[:space:]]|$)' >/dev/null ||
++   pgrep -f '(^|[[:space:]])/usr/local/bin/runner\.sh([[:space:]]|$)' >/dev/null; then
++    echo "FAIL"
++    exit 1
++fi
++
++if [[ -f /etc/cron.d/batch ]] &&
++   awk '!/^[[:space:]]*#/ && index($0, "/usr/local/bin/runner.sh") {found=1}
++        END {exit !found}' /etc/cron.d/batch; then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/etc-services.sh b/checks/etc-services.sh
+index f62a896..9c21f4e 100644
+--- a/checks/etc-services.sh
++++ b/checks/etc-services.sh
+@@ -1,30 +1,13 @@
+-#!/usr/bin/env bash
+-set -euo pipefail
++#!/bin/bash
+ 
+-SERVICES_FILE="/etc/services"
++EXPECTED_FILE="/usr/local/libexec/ny-checks/etc-services.expected"
+ ANSWER_FILE="/tmp/student/answer.txt"
+ 
+-# Еталонний регулярний вираз (ERE) для обчислення очікуваної кількості
+-EXPECTED_REGEX='^[^#[:space:]]+[[:space:]]+[1-9][0-9]{2}/udp([[:space:]]|$)'
+-EXPECTED_COUNT=$(grep -E -c "$EXPECTED_REGEX" "$SERVICES_FILE" || true)
+-
+-# 1. Перевірка наявності файлу з відповіддю
+-if [[ ! -s "$ANSWER_FILE" ]]; then
+-    echo "FAIL: Файл $ANSWER_FILE не знайдено або він порожній."
+-    exit 1
+-fi
+-
+-# 2. Перевірка відповіді (кількості)
+-USER_ANSWER=$(tr -d '[:space:]' < "$ANSWER_FILE")
+-if [[ ! "$USER_ANSWER" =~ ^[0-9]+$ ]]; then
+-    echo "FAIL: У файлі $ANSWER_FILE має бути лише ціле число (отримано: '$USER_ANSWER')."
+-    exit 1
+-fi
+-
+-if [[ "$USER_ANSWER" -ne "$EXPECTED_COUNT" ]]; then
+-    echo "FAIL: Неправильна кількість збігів. Отримано: $USER_ANSWER, очікується: $EXPECTED_COUNT."
+-    exit 1
++if [[ -s "$ANSWER_FILE" && -s "$EXPECTED_FILE" ]] &&
++   [[ "$(cat "$ANSWER_FILE")" == "$(cat "$EXPECTED_FILE")" ]]; then
++    echo "PASS"
++    exit 0
+ fi
+ 
+-echo "PASS: Завдання виконано правильно (знайдено $EXPECTED_COUNT сервісів)."
+-exit 0
++echo "FAIL"
++exit 1
+diff --git a/checks/ip-function.sh b/checks/ip-function.sh
+new file mode 100644
+index 0000000..a1217de
+--- /dev/null
++++ b/checks/ip-function.sh
+@@ -0,0 +1,11 @@
++#!/bin/bash
++
++# Check the persistent student configuration, without sourcing it as root.
++if [[ -f /home/student/.bashrc ]] &&
++    grep -Eq '^[[:space:]]*(function[[:space:]]+ip([[:space:]]*\([[:space:]]*\))?|ip[[:space:]]*\([[:space:]]*\))([[:space:]]*\{|[[:space:]]*$)' /home/student/.bashrc; then
++    echo "FAIL"
++    exit 1
++fi
++
++echo "PASS"
++exit 0
+diff --git a/checks/mashup-http.py b/checks/mashup-http.py
+new file mode 100644
+index 0000000..c3bc1ed
+--- /dev/null
++++ b/checks/mashup-http.py
+@@ -0,0 +1,157 @@
++#!/usr/bin/env python3
++from http.server import BaseHTTPRequestHandler, HTTPServer
++from pathlib import Path
++import sys
++import json
++import os
++import tempfile
++
++REPORTS = {"/report": Path("/run/mashup-progress/local.tsv")}
++PORT = 8765
++SUMMARY = Path("/run/mashup-summary/summary.json")
++MAX_SUMMARY_BYTES = 8192
++WEIGHTS = {"1": 15, "2": 10, "3": 10, "4": 10, "5": 10, "6": 10,
++           "7": 15, "snow": 3, "reindeer": 3, "countdown": 3,
++           "network-reset": 6, "ip-function": 5}
++
++
++def validate_summary(data):
++    if not isinstance(data, dict):
++        raise ValueError("Expected a JSON object")
++    needed = {"player_name", "start_epoch", "deadline_epoch", "current_score",
++              "tasks", "updated_epoch", "stale_vms", "official", "completed_epoch"}
++    if set(data) != needed:
++        raise ValueError("Unexpected summary fields")
++    name = data["player_name"]
++    if not isinstance(name, str) or not name.strip() or len(name) > 200:
++        raise ValueError("Invalid participant name")
++    if any(ord(c) < 32 or ord(c) == 127 for c in name):
++        raise ValueError("Invalid participant name")
++    for key in ("start_epoch", "deadline_epoch", "updated_epoch", "current_score"):
++        if type(data[key]) is not int or data[key] < 0:
++            raise ValueError("Invalid numeric field")
++    if data["deadline_epoch"] != data["start_epoch"] + 7200:
++        raise ValueError("Invalid deadline")
++    if data["updated_epoch"] < data["start_epoch"]:
++        raise ValueError("Invalid update time")
++    tasks = data["tasks"]
++    if not isinstance(tasks, dict) or set(tasks) != set(WEIGHTS):
++        raise ValueError("Invalid tasks")
++    total = 0
++    for task, weight in WEIGHTS.items():
++        row = tasks[task]
++        if not isinstance(row, dict) or set(row) != {"status", "points", "max_points"}:
++            raise ValueError("Invalid task row")
++        status = row["status"]
++        if status not in ("PASS", "FAIL", "ERROR", "PENDING"):
++            raise ValueError("Invalid task status")
++        if row["max_points"] != weight or row["points"] != (weight if status == "PASS" else 0):
++            raise ValueError("Invalid task points")
++        total += row["points"]
++    if data["current_score"] != total:
++        raise ValueError("Invalid total score")
++    stale = data["stale_vms"]
++    if not isinstance(stale, list) or any(vm not in ("vm1", "router", "vm3") for vm in stale):
++        raise ValueError("Invalid stale VM list")
++    official = data["official"]
++    if official is not None:
++        if not isinstance(official, dict) or set(official) != {"score", "status", "recorded_epoch"}:
++            raise ValueError("Invalid official result")
++        if type(official["score"]) is not int or not 0 <= official["score"] <= 100:
++            raise ValueError("Invalid official score")
++        if official["status"] != ("PASS" if official["score"] >= 60 else "FAIL"):
++            raise ValueError("Invalid official status")
++        if type(official["recorded_epoch"]) is not int or not data["start_epoch"] <= official["recorded_epoch"] <= data["updated_epoch"]:
++            raise ValueError("Invalid official timestamp")
++    complete = data["completed_epoch"]
++    if complete is not None:
++        if type(complete) is not int or not data["start_epoch"] <= complete <= data["updated_epoch"]:
++            raise ValueError("Invalid completion timestamp")
++        if total != 100 or stale or official is None:
++            raise ValueError("Invalid completion state")
++
++
++def store_summary(data):
++    try:
++        old = json.loads(SUMMARY.read_text(encoding="utf-8"))
++        if (data["start_epoch"], data["updated_epoch"]) < (old["start_epoch"], old["updated_epoch"]):
++            raise ValueError("Older summary")
++    except FileNotFoundError:
++        pass
++    fd, temp = tempfile.mkstemp(dir=SUMMARY.parent, prefix=".summary-")
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as output:
++            json.dump(data, output, ensure_ascii=False)
++            output.write("\n")
++        os.chmod(temp, 0o644)
++        os.replace(temp, SUMMARY)
++    finally:
++        if os.path.exists(temp):
++            os.unlink(temp)
++
++
++class ReportHandler(BaseHTTPRequestHandler):
++    def do_GET(self):
++        report = REPORTS.get(self.path)
++        if report is None:
++            self.send_error(404)
++            return
++
++        try:
++            data = report.read_bytes()
++        except OSError:
++            self.send_error(503, "Report not available")
++            return
++
++        self.send_response(200)
++        self.send_header("Content-Type", "text/tab-separated-values; charset=utf-8")
++        self.send_header("Cache-Control", "no-store")
++        self.send_header("Content-Length", str(len(data)))
++        self.end_headers()
++        self.wfile.write(data)
++
++    def do_POST(self):
++        if self.path != "/summary":
++            self.send_error(404)
++            return
++        try:
++            size = int(self.headers.get("Content-Length", "0"))
++            if not 0 < size <= MAX_SUMMARY_BYTES:
++                self.send_error(413)
++                return
++            if self.headers.get_content_type() != "application/json":
++                self.send_error(415)
++                return
++            raw = self.rfile.read(size)
++            if len(raw) != size:
++                raise ValueError("Incomplete summary")
++            data = json.loads(raw)
++            validate_summary(data)
++            store_summary(data)
++        except (ValueError, KeyError, TypeError, UnicodeError):
++            self.send_error(400, "Invalid summary")
++            return
++        except OSError:
++            self.send_error(503, "Cannot save summary")
++            return
++        self.send_response(204)
++        self.end_headers()
++
++    def log_message(self, format, *args):
++        pass
++
++
++class ReportServer(HTTPServer):
++    def get_request(self):
++        connection, address = super().get_request()
++        connection.settimeout(3)
++        return connection, address
++
++
++if __name__ == "__main__":
++    if len(sys.argv) != 3 or sys.argv[2] not in ("router", "vm3-target"):
++        sys.exit("Expected lab interface IP address and VM role")
++    if sys.argv[2] == "router":
++        REPORTS["/vm3-report"] = Path("/run/mashup-progress/vm3.tsv")
++    with ReportServer((sys.argv[1], PORT), ReportHandler) as server:
++        server.serve_forever()
+diff --git a/checks/mashup-http.service b/checks/mashup-http.service
+new file mode 100644
+index 0000000..f160a92
+--- /dev/null
++++ b/checks/mashup-http.service
+@@ -0,0 +1,22 @@
++[Unit]
++Description=Mashup local grading HTTP endpoint
++Wants=network-online.target
++After=network-online.target
++
++[Service]
++Type=simple
++EnvironmentFile=/etc/mashup-http.conf
++ExecStart=/usr/bin/python3 /usr/local/libexec/mashup-http.py ${MASHUP_BIND_ADDRESS} ${MASHUP_ROLE}
++DynamicUser=yes
++RuntimeDirectory=mashup-summary
++RuntimeDirectoryMode=0755
++NoNewPrivileges=yes
++ProtectSystem=strict
++ProtectHome=yes
++PrivateTmp=yes
++CapabilityBoundingSet=
++Restart=on-failure
++RestartSec=5s
++
++[Install]
++WantedBy=multi-user.target
+diff --git a/checks/mashup-progress-profile.sh b/checks/mashup-progress-profile.sh
+new file mode 100644
+index 0000000..34f5c65
+--- /dev/null
++++ b/checks/mashup-progress-profile.sh
+@@ -0,0 +1,17 @@
++# Show grading notifications at the next interactive Bash prompt.
++[[ -n "${BASH_VERSION:-}" && $- == *i* ]] || return 0
++[[ "$(id -un)" == "student" && -t 1 ]] || return 0
++[[ -z "${__mashup_notify_installed:-}" ]] || return 0
++__mashup_notify_installed=1
++
++_mashup_notify() {
++    local last_status=$?
++    /usr/bin/mashup-progress --notify
++    return "$last_status"
++}
++
++if [[ "$(declare -p PROMPT_COMMAND 2>/dev/null)" == "declare -a "* ]]; then
++    PROMPT_COMMAND=(_mashup_notify "${PROMPT_COMMAND[@]}")
++else
++    PROMPT_COMMAND="_mashup_notify${PROMPT_COMMAND:+; $PROMPT_COMMAND}"
++fi
+diff --git a/checks/mashup-progress.py b/checks/mashup-progress.py
+new file mode 100644
+index 0000000..7fc8b60
+--- /dev/null
++++ b/checks/mashup-progress.py
+@@ -0,0 +1,168 @@
++#!/usr/bin/env python3
++import fcntl
++import json
++import os
++from pathlib import Path
++import sys
++import tempfile
++import time
++
++SUMMARY_FILES = (Path("/var/lib/mashup-results/final.json"),
++                 Path("/run/mashup-progress/summary.json"),
++                 Path("/run/mashup-summary/summary.json"))
++
++TITLES = {
++    "1": "Мережеві пустощі тролів",
++    "2": "Заплутаний список ельфів",
++    "3": "Загублений роутер подарунків",
++    "4": "Таємниця різдвяної вуглинки",
++    "5": "Зниклий ключ від сховища",
++    "6": "Зламаний помічник ельфів",
++    "7": "Загублене різдвяне привітання",
++    "snow": "Снігова завірюха",
++    "reindeer": "Неслухняні олені",
++    "countdown": "Зачарований годинник",
++    "network-reset": "Загублені маршрути",
++    "ip-function": "Спотворені мережеві підказки",
++}
++
++
++def duration(seconds):
++    seconds = max(0, int(seconds))
++    hours, rest = divmod(seconds, 3600)
++    minutes, seconds = divmod(rest, 60)
++    return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
++
++
++def score_line(summary):
++    suffix = ""
++    if summary["stale_vms"] and summary["completed_epoch"] is None:
++        suffix = " (очікуємо актуальні дані з усіх ВМ)"
++    return f"Загальний прогрес: {summary['current_score']}%{suffix}"
++
++
++def notifications(summary, previous):
++    start = summary["start_epoch"]
++    if previous.get("start_epoch") != start:
++        previous = {"start_epoch": start, "seen": [], "score": None,
++                    "official_shown": False, "completed_shown": False}
++    else:
++        previous = previous.copy()
++    messages = []
++    seen = set(previous.get("seen", []))
++    for task, title in TITLES.items():
++        row = summary["tasks"][task]
++        if row["status"] == "PASS" and task not in seen:
++            label = f"Завдання №{task}" if task.isdigit() else "Пасхалка"
++            messages.append(f"🎁 {label} — {title}: виконано! +{row['points']} балів.")
++            seen.add(task)
++    if messages or (previous["score"] is not None and previous["score"] != summary["current_score"]):
++        messages.append(score_line(summary))
++    elif previous["score"] is None and summary["current_score"] > 0:
++        messages.append(score_line(summary))
++    previous["seen"] = sorted(seen)
++    previous["score"] = summary["current_score"]
++
++    official = summary["official"]
++    complete = summary["completed_epoch"]
++    if official is not None and not previous["official_shown"]:
++        if complete is None or complete > summary["deadline_epoch"]:
++            messages.extend(["⏰ Дві години минули! Ельфи підбивають підсумки.",
++                             f"Результат за відведений час: {official['score']}% — {official['status']}",
++                             "Ви можете продовжити виконання завдань. Санта ще чекає!"])
++        previous["official_shown"] = True
++    if complete is not None and not previous["completed_shown"]:
++        messages.extend(["🎄 Різдво врятовано! Дзвенять дзвіночки, сани готові до польоту!",
++                         f"Результат: 100% — загальний час: {duration(complete - start)}",
++                         f"Екзаменаційний результат: {official['score']}% — {official['status']}",
++                         "Merry Christmas! 🎅"])
++        previous["completed_shown"] = True
++    return messages, previous
++
++
++def load_summary():
++    for path in SUMMARY_FILES:
++        try:
++            return json.loads(path.read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            continue
++    return None
++
++
++def save_state(path, state):
++    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".notice-")
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as output:
++            json.dump(state, output)
++        os.replace(temp, path)
++    finally:
++        if os.path.exists(temp):
++            os.unlink(temp)
++
++
++def notify(summary):
++    directory = Path.home() / ".christmas-mashup"
++    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
++    path = directory / "notification-state.json"
++    with (directory / "notification.lock").open("a") as lock:
++        try:
++            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
++        except BlockingIOError:
++            return
++        try:
++            previous = json.loads(path.read_text(encoding="utf-8"))
++        except (OSError, ValueError):
++            previous = {}
++        messages, state = notifications(summary, previous)
++        if state != previous:
++            save_state(path, state)
++        if messages:
++            print("\n" + "\n".join(messages) + "\n")
++
++
++def display(summary):
++    print("🎄 CHRISTMAS MASHUP — Результати")
++    name = summary.get("player_name", "")
++    if isinstance(name, str):
++        print("Учасник: " + "".join(c for c in name if c.isprintable()))
++    for task, title in TITLES.items():
++        row = summary["tasks"][task]
++        print(f"{title}: {row['points']}/{row['max_points']} ({row['status']})")
++    print(score_line(summary))
++    now = summary["completed_epoch"] or int(time.time())
++    print("Витрачений час: " + duration(now - summary["start_epoch"]))
++    if summary["official"] is None:
++        print("Залишилося часу: " + duration(summary["deadline_epoch"] - now))
++    else:
++        official = summary["official"]
++        print(f"Екзаменаційний результат: {official['score']}% — {official['status']}")
++    if summary["completed_epoch"] is not None:
++        print("🎅 Різдво врятовано! Merry Christmas!")
++    elif time.time() - summary["updated_epoch"] > 60:
++        print("Увага: останні результати ще не оновлено.")
++
++
++def main():
++    if sys.argv[1:] not in ([], ["--notify"]):
++        print("Використання: mashup-progress [--notify]", file=sys.stderr)
++        return 2
++    silent = sys.argv[1:] == ["--notify"]
++    try:
++        summary = load_summary()
++        if summary is None:
++            if not silent:
++                print("Ельфи ще збирають результати. Спробуйте трохи пізніше.")
++            return 0
++        if silent:
++            notify(summary)
++        else:
++            display(summary)
++    except (OSError, ValueError, KeyError, TypeError):
++        if not silent:
++            print("Не вдалося прочитати результати. Спробуйте трохи пізніше.")
++            return 1
++    return 0
++
++
++if __name__ == "__main__":
++    sys.exit(main())
+diff --git a/checks/mashup-report.service b/checks/mashup-report.service
+new file mode 100644
+index 0000000..bea0597
+--- /dev/null
++++ b/checks/mashup-report.service
+@@ -0,0 +1,6 @@
++[Unit]
++Description=Collect local mashup check results
++
++[Service]
++Type=oneshot
++ExecStart=/usr/local/libexec/ny-checks/save-report.sh
+diff --git a/checks/mashup-report.timer b/checks/mashup-report.timer
+new file mode 100644
+index 0000000..263f1a9
+--- /dev/null
++++ b/checks/mashup-report.timer
+@@ -0,0 +1,11 @@
++[Unit]
++Description=Refresh local mashup check results every 15 seconds
++
++[Timer]
++OnBootSec=15s
++OnUnitInactiveSec=15s
++AccuracySec=1s
++Unit=mashup-report.service
++
++[Install]
++WantedBy=timers.target
+diff --git a/checks/mashup-score.py b/checks/mashup-score.py
+new file mode 100644
+index 0000000..7b7eab7
+--- /dev/null
++++ b/checks/mashup-score.py
+@@ -0,0 +1,222 @@
++#!/usr/bin/env python3
++import http.client
++import ipaddress
++import json
++import os
++from pathlib import Path
++import tempfile
++import time
++
++START_FILE = Path("/home/student/.christmas-mashup/quest-start.tsv")
++STATE_DIR = Path("/var/lib/mashup-progress")
++RUNTIME_DIR = Path("/run/mashup-progress")
++ROUTER_FILE = Path("/usr/local/libexec/ny-checks/router.expected")
++
++DURATION = 7200
++PASS_SCORE = 60
++FRESH_SECONDS = 60
++
++# Task, VM, check name, points.
++TASKS = [
++    ("1", "vm1", "change-ip", 15),
++    ("2", "vm1", "etc-services", 10),
++    ("3", "vm1", "router-discovery", 10),
++    ("4", "router", "router-discovery-login", 10),
++    ("5", "router", "db-access", 10),
++    ("6", "router", "mysql-my-cnf", 10),
++    ("7", "vm3", "christmas-db", 15),
++    ("snow", "router", "easter-snow", 3),
++    ("reindeer", "router", "easter-reindeer", 3),
++    ("countdown", "router", "easter-countdown", 3),
++    ("network-reset", "router", "easter-network-reset", 6),
++    ("ip-function", "all", "ip-function", 5),
++]
++
++EXPECTED = {
++    vm: {check for _, host, check, _ in TASKS if host == vm or host == "all"}
++    for vm in ("vm1", "router", "vm3")
++}
++assert sum(points for _, _, _, points in TASKS) == 100
++
++
++def parse_report(raw, vm, now):
++    rows = {}
++    for line in raw.decode("utf-8").splitlines():
++        key, value = line.split("\t")
++        if key in rows:
++            raise ValueError("Duplicate report row")
++        rows[key] = value
++    stamp = int(rows.pop("timestamp"))
++    if stamp <= 0 or stamp > now + 5:
++        raise ValueError("Invalid report timestamp")
++    if set(rows) != EXPECTED[vm]:
++        raise ValueError("Unexpected check names")
++    if not all(value in ("PASS", "FAIL", "ERROR") for value in rows.values()):
++        raise ValueError("Invalid status")
++    return {"timestamp": stamp, "checks": rows}
++
++
++def score(reports):
++    result = {}
++    for task, vm, check, points in TASKS:
++        if vm == "all":
++            statuses = [
++                reports.get(host, {}).get("checks", {}).get(check, "PENDING")
++                for host in EXPECTED
++            ]
++            if all(value == "PASS" for value in statuses):
++                status = "PASS"
++            elif "FAIL" in statuses:
++                status = "FAIL"
++            elif "ERROR" in statuses:
++                status = "ERROR"
++            else:
++                status = "PENDING"
++        else:
++            status = reports.get(vm, {}).get("checks", {}).get(check, "PENDING")
++        result[task] = {"status": status, "points": points if status == "PASS" else 0,
++                        "max_points": points}
++    return sum(row["points"] for row in result.values()), result
++
++
++def new_state(name, start):
++    return {"player_name": name, "start_epoch": start,
++            "deadline_epoch": start + DURATION, "reports": {},
++            "deadline_reports": {}, "official": None, "completed_epoch": None}
++
++
++def advance(state, incoming, now):
++    if state["completed_epoch"] is not None:
++        return state
++    for vm, report in incoming.items():
++        stamp = report["timestamp"]
++        if stamp < state["start_epoch"]:
++            continue
++        previous = state["reports"].get(vm, {}).get("timestamp", 0)
++        if stamp >= previous:
++            state["reports"][vm] = report
++        if state["official"] is None and stamp <= state["deadline_epoch"]:
++            previous = state["deadline_reports"].get(vm, {}).get("timestamp", 0)
++            if stamp >= previous:
++                state["deadline_reports"][vm] = report
++
++    total, tasks = score(state["reports"])
++    fresh = all(
++        0 <= now - state["reports"].get(vm, {}).get("timestamp", 0) <= FRESH_SECONDS
++        for vm in EXPECTED
++    )
++    state["current_score"] = total
++    state["tasks"] = tasks
++    state["updated_epoch"] = now
++    state["stale_vms"] = [
++        vm for vm in EXPECTED
++        if now - state["reports"].get(vm, {}).get("timestamp", 0) > FRESH_SECONDS
++    ]
++
++    if state["official"] is None and now >= state["deadline_epoch"]:
++        official_score, _ = score(state["deadline_reports"])
++        state["official"] = {
++            "score": official_score,
++            "status": "PASS" if official_score >= PASS_SCORE else "FAIL",
++            "recorded_epoch": now,
++        }
++
++    if total == 100 and fresh:
++        state["completed_epoch"] = now
++        if state["official"] is None:
++            state["official"] = {"score": 100, "status": "PASS", "recorded_epoch": now}
++    return state
++
++
++def fetch(router, endpoint):
++    conn = http.client.HTTPConnection(router, 8765, timeout=3)
++    try:
++        conn.request("GET", endpoint)
++        response = conn.getresponse()
++        if response.status != 200:
++            raise ValueError("Report unavailable")
++        raw = response.read(4097)
++        if len(raw) > 4096:
++            raise ValueError("Report too large")
++        return raw
++    finally:
++        conn.close()
++
++
++def send_summary(router, summary):
++    conn = http.client.HTTPConnection(router, 8765, timeout=3)
++    try:
++        data = json.dumps(summary, ensure_ascii=False).encode("utf-8")
++        conn.request("POST", "/summary", body=data, headers={"Content-Type": "application/json"})
++        return conn.getresponse().status == 204
++    finally:
++        conn.close()
++
++
++def atomic_json(path, data, mode):
++    fd, temp = tempfile.mkstemp(dir=path.parent, prefix=".mashup-")
++    try:
++        with os.fdopen(fd, "w", encoding="utf-8") as output:
++            json.dump(data, output, ensure_ascii=False, indent=2)
++            output.write("\n")
++            output.flush()
++            os.fsync(output.fileno())
++        os.chmod(temp, mode)
++        os.replace(temp, path)
++    finally:
++        if os.path.exists(temp):
++            os.unlink(temp)
++
++
++def main():
++    STATE_DIR.mkdir(mode=0o700, parents=True, exist_ok=True)
++    RUNTIME_DIR.mkdir(mode=0o755, parents=True, exist_ok=True)
++    state_file = STATE_DIR / "score.json"
++    if state_file.exists():
++        state = json.loads(state_file.read_text(encoding="utf-8"))
++    else:
++        try:
++            name, start, _ = START_FILE.read_text(encoding="utf-8").rstrip("\n").split("\t")
++            start = int(start)
++            if not name.strip() or not 0 < start <= int(time.time()):
++                return
++        except (OSError, ValueError):
++            # The student has not started the mashup yet.
++            return
++        state = new_state(name, start)
++
++    try:
++        router = str(ipaddress.IPv4Address(ROUTER_FILE.read_text().strip()))
++    except (OSError, ValueError):
++        router = None
++
++    if state["completed_epoch"] is None:
++        incoming = {}
++        try:
++            incoming["vm1"] = parse_report(
++                (RUNTIME_DIR / "local.tsv").read_bytes(), "vm1", int(time.time()))
++        except (OSError, ValueError, KeyError):
++            pass
++        if router:
++            for vm, endpoint in (("router", "/report"), ("vm3", "/vm3-report")):
++                try:
++                    incoming[vm] = parse_report(fetch(router, endpoint), vm, int(time.time()))
++                except (OSError, ValueError, KeyError, http.client.HTTPException):
++                    pass
++        advance(state, incoming, int(time.time()))
++        atomic_json(state_file, state, 0o600)
++
++    summary = {key: state[key] for key in (
++        "player_name", "start_epoch", "deadline_epoch", "current_score",
++        "tasks", "updated_epoch", "stale_vms", "official", "completed_epoch")}
++    atomic_json(RUNTIME_DIR / "summary.json", summary, 0o644)
++    if router:
++        try:
++            send_summary(router, summary)
++        except (OSError, http.client.HTTPException):
++            # Keep the local result and retry on the next run.
++            pass
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/checks/router-discovery.sh b/checks/router-discovery.sh
+new file mode 100644
+index 0000000..3b8e12f
+--- /dev/null
++++ b/checks/router-discovery.sh
+@@ -0,0 +1,26 @@
++#!/bin/bash
++
++EXPECTED_FILE="/usr/local/libexec/ny-checks/router.expected"
++iface=""
++
++if [[ ! -s "$EXPECTED_FILE" ]]; then
++    echo "FAIL"
++    exit 1
++fi
++router=$(cat "$EXPECTED_FILE")
++
++for path in /sys/class/net/*; do
++    if [[ "$(cat "$path/address")" == "02:00:00:00:01:01" ]]; then
++        iface="${path##*/}"
++        break
++    fi
++done
++
++if [[ -n "$iface" ]] &&
++   ping -I "$iface" -c 1 -W 2 "$router" >/dev/null 2>&1; then
++    echo "PASS"
++    exit 0
++fi
++
++echo "FAIL"
++exit 1
+diff --git a/checks/run-checks.sh b/checks/run-checks.sh
+index cc52cdf..9883ea9 100644
+--- a/checks/run-checks.sh
++++ b/checks/run-checks.sh
+@@ -4,18 +4,39 @@ set -uo pipefail
+ BASE_DIR=/usr/local/libexec/ny-checks
+ HOST_DIR="$BASE_DIR/$(hostname -s)"
+ status=0
++mode="${1:-}"
++
++if [[ -n "$mode" && "$mode" != "--report" ]] || [[ $# -gt 1 ]]; then
++    echo "Usage: $0 [--report]" >&2
++    exit 2
++fi
+ 
+ shopt -s nullglob
+ checks=("$HOST_DIR"/*.sh)
+ shopt -u nullglob
+ 
+ if [ "${#checks[@]}" -eq 0 ]; then
+-    echo "Для цієї ВМ ($(hostname -s)) перевірок немає."
++    [[ "$mode" == "--report" ]] || echo "Для цієї ВМ ($(hostname -s)) перевірок немає."
+     exit 0
+ fi
+ 
+ for check in "${checks[@]}"; do
+     name=$(basename "$check" .sh)
++    if [[ "$mode" == "--report" ]]; then
++        if timeout 10 bash "$check" >/dev/null 2>&1; then
++            result=PASS
++        else
++            rc=$?
++            if [[ "$rc" -eq 1 ]]; then
++                result=FAIL
++            else
++                result=ERROR
++            fi
++        fi
++        printf '%s\t%s\n' "$name" "$result"
++        continue
++    fi
++
+     if timeout 10 bash "$check"; then
+         echo "$name: PASS"
+     else
+diff --git a/checks/save-report.sh b/checks/save-report.sh
+new file mode 100644
+index 0000000..f71ad7b
+--- /dev/null
++++ b/checks/save-report.sh
+@@ -0,0 +1,110 @@
++#!/bin/bash
++set -euo pipefail
++umask 077
++
++STATE_DIR=/run/mashup-progress
++FINAL_DIR=/var/lib/mashup-results
++FINAL_FILE="$FINAL_DIR/final.json"
++REMOTE_SUMMARY=/run/mashup-summary/summary.json
++SCORE_SCRIPT=/usr/local/libexec/ny-checks/mashup-score.py
++
++install -d -m 755 "$STATE_DIR" "$FINAL_DIR"
++tmp=""
++trap 'if [[ -n "$tmp" ]]; then rm -f "$tmp"; fi' EXIT
++
++# Retain a confirmed completion across reboot, separately from temporary reports.
++save_final() {
++    [[ -s "$FINAL_FILE" ]] && return 0
++
++    local source="$REMOTE_SUMMARY"
++    if [[ -x "$SCORE_SCRIPT" ]]; then
++        source="$STATE_DIR/summary.json"
++    fi
++    [[ -s "$source" ]] || return 0
++
++    /usr/bin/python3 - "$source" "$FINAL_FILE" <<'PYFINAL'
++import json
++import os
++from pathlib import Path
++import sys
++import tempfile
++
++source, destination = map(Path, sys.argv[1:])
++try:
++    data = json.loads(source.read_text(encoding="utf-8"))
++    if (data.get("current_score") != 100
++            or type(data.get("completed_epoch")) is not int
++            or data.get("stale_vms")
++            or not isinstance(data.get("official"), dict)):
++        sys.exit(0)
++except (OSError, ValueError, AttributeError):
++    sys.exit(0)
++
++fd, temporary = tempfile.mkstemp(dir=destination.parent, prefix=".final-")
++try:
++    with os.fdopen(fd, "w", encoding="utf-8") as output:
++        json.dump(data, output, ensure_ascii=False)
++        output.write("\n")
++    os.chmod(temporary, 0o644)
++    os.replace(temporary, destination)
++finally:
++    if os.path.exists(temporary):
++        os.unlink(temporary)
++PYFINAL
++}
++
++save_final
++
++# After global completion, only the lightweight final-result delivery remains.
++if [[ ! -s "$FINAL_FILE" ]]; then
++    tmp=$(mktemp "$STATE_DIR/local.XXXXXX")
++    bash /usr/local/libexec/ny-checks/run-checks.sh --report > "$tmp"
++    printf 'timestamp\t%s\n' "$(date +%s)" >> "$tmp"
++    chmod 644 "$tmp"
++    mv -f "$tmp" "$STATE_DIR/local.tsv"
++fi
++
++# Only the router has this peer configuration.
++PEER_FILE=/etc/mashup-vm3-report.conf
++peer=""
++if [[ -s "$PEER_FILE" ]]; then
++    read -r peer < "$PEER_FILE"
++fi
++if [[ -n "$peer" && ! -s "$FINAL_FILE" ]]; then
++    tmp=$(mktemp "$STATE_DIR/vm3.XXXXXX")
++
++    if curl --fail --silent --connect-timeout 2 --max-time 3 \
++        --noproxy '*' --max-filesize 4096 -o "$tmp" "$peer" &&
++       awk -F '\t' '
++           NF != 2 { bad=1 }
++           $1 == "timestamp" && $2 ~ /^[0-9]+$/ { timestamps++; next }
++           ($1 == "ip-function" || $1 == "christmas-db") &&
++             ($2 == "PASS" || $2 == "FAIL" || $2 == "ERROR") {
++               if (seen[$1]++) bad=1
++               next
++           }
++           { bad=1 }
++           END { exit (bad || timestamps != 1 || length(seen) != 2) }
++       ' "$tmp"; then
++        chmod 644 "$tmp"
++        mv -f "$tmp" "$STATE_DIR/vm3.tsv"
++    fi
++fi
++
++# The router forwards the display-only summary to VM3, retrying on outages.
++summary="$REMOTE_SUMMARY"
++if [[ -s "$FINAL_FILE" ]]; then
++    summary="$FINAL_FILE"
++fi
++if [[ -n "$peer" && -s "$summary" ]]; then
++    curl --fail --silent --connect-timeout 2 --max-time 3 --noproxy '*' \
++        -H 'Content-Type: application/json' \
++        --data-binary "@$summary" \
++        "${peer%/report}/summary" >/dev/null 2>&1 || true
++fi
++
++# Only VM1 has the central score calculator.
++if [[ -x "$SCORE_SCRIPT" ]]; then
++    /usr/bin/python3 "$SCORE_SCRIPT"
++    save_final
++fi
+diff --git a/infrastructure/Vagrantfile b/infrastructure/Vagrantfile
+index 8f96ccf..336fe56 100644
+--- a/infrastructure/Vagrantfile
++++ b/infrastructure/Vagrantfile
+@@ -10,9 +10,9 @@ Vagrant.configure("2") do |config|
+ 
+   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
+   machines = {
+-    "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
+-    "router" => { hostname: "router", checks: ["db-access.sh", "easter-eggs.sh", "router-discovery-login.sh", "mysql-my-cnf.sh"] },
+-    "vm3"    => { hostname: "vm3-target", checks: ["mysql-my-cnf.sh", "christmas-db.sh"] },
++    "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh", "change-ip.sh", "router-discovery.sh", "ip-function.sh"] },
++    "router" => { hostname: "router", checks: ["db-access.sh", "easter-snow.sh", "easter-reindeer.sh", "easter-network-reset.sh", "easter-countdown.sh", "router-discovery-login.sh", "mysql-my-cnf.sh", "ip-function.sh"] },
++    "vm3"    => { hostname: "vm3-target", checks: ["christmas-db.sh", "ip-function.sh"] },
+     }
+ 
+   machines.each do |name, cfg|
+@@ -58,6 +58,21 @@ Vagrant.configure("2") do |config|
+       # Доставка run-checks.sh на кожну ВМ
+       vm.vm.provision "file", source: File.join(CHECKS_DIR, "run-checks.sh"), destination: "/home/vagrant/run-checks.sh"
+ 
++      # Install the local grading reporter on every VM.
++      %w[save-report.sh mashup-report.service mashup-report.timer mashup-progress.py mashup-progress-profile.sh].each do |file|
++        vm.vm.provision "file", source: File.join(CHECKS_DIR, file), destination: "/home/vagrant/#{file}"
++      end
++
++      if name == "router" || name == "vm3"
++        %w[mashup-http.py mashup-http.service].each do |file|
++          vm.vm.provision "file", source: File.join(CHECKS_DIR, file), destination: "/home/vagrant/#{file}"
++        end
++      end
++
++      if name == "vm1"
++        vm.vm.provision "file", source: File.join(CHECKS_DIR, "mashup-score.py"), destination: "/home/vagrant/mashup-score.py"
++      end
++
+       # Доставка перевірок, призначених саме цій ВМ
+       cfg[:checks].each do |check|
+         vm.vm.provision "file", source: File.join(CHECKS_DIR, check), destination: "/home/vagrant/#{check}"
+diff --git a/infrastructure/provisioning/etc-services.sh b/infrastructure/provisioning/etc-services.sh
+index 24776e8..3bf5809 100644
+--- a/infrastructure/provisioning/etc-services.sh
++++ b/infrastructure/provisioning/etc-services.sh
+@@ -13,3 +13,11 @@ fi
+ 
+ # Прибрати можливий старий файл відповіді перед початком завдання
+ rm -f /tmp/student/answer.txt
++
++# Calculate the expected answer at provisioning time.
++EXPECTED_REGEX='^[^#[:space:]]+[[:space:]]+[1-9][0-9]{2}/udp([[:space:]]|$)'
++
++grep -Ec "$EXPECTED_REGEX" /etc/services \
++    > /usr/local/libexec/ny-checks/etc-services.expected
++
++chmod 600 /usr/local/libexec/ny-checks/etc-services.expected
+diff --git a/infrastructure/provisioning/install-checks.sh b/infrastructure/provisioning/install-checks.sh
+index 766d549..fb0b320 100644
+--- a/infrastructure/provisioning/install-checks.sh
++++ b/infrastructure/provisioning/install-checks.sh
+@@ -16,3 +16,47 @@ if [ "$#" -gt 0 ]; then
+         rm -f "/home/vagrant/$check"
+     done
+ fi
++
++# Install the local report collector and enable its timer for the next boot.
++install -m 700 -o root -g root /home/vagrant/save-report.sh "$BASE/save-report.sh"
++for unit in mashup-report.service mashup-report.timer; do
++    install -m 644 -o root -g root "/home/vagrant/$unit" "/etc/systemd/system/$unit"
++    rm -f "/home/vagrant/$unit"
++done
++rm -f /home/vagrant/save-report.sh
++systemctl daemon-reload
++systemctl enable mashup-report.timer
++
++# The grader HTTP service is reachable only on the lab-side address.
++case "$HOST_DIR" in
++    router) lab_address=192.168.56.201 ;;
++    vm3-target) lab_address=192.168.57.10 ;;
++    *) lab_address="" ;;
++esac
++
++if [[ -n "$lab_address" ]]; then
++    install -m 755 -o root -g root /home/vagrant/mashup-http.py /usr/local/libexec/mashup-http.py
++    install -m 644 -o root -g root /home/vagrant/mashup-http.service /etc/systemd/system/mashup-http.service
++    printf 'MASHUP_BIND_ADDRESS=%s\n' "$lab_address" > /etc/mashup-http.conf
++    printf 'MASHUP_ROLE=%s\n' "$HOST_DIR" >> /etc/mashup-http.conf
++    chmod 600 /etc/mashup-http.conf
++    rm -f /home/vagrant/mashup-http.py /home/vagrant/mashup-http.service
++    systemctl daemon-reload
++    systemctl enable mashup-http.service
++fi
++
++# The router retrieves VM3's status over the existing lab network.
++if [[ "$HOST_DIR" == "router" ]]; then
++    printf '%s\n' 'http://192.168.57.10:8765/report' > /etc/mashup-vm3-report.conf
++    chmod 600 /etc/mashup-vm3-report.conf
++fi
++
++if [[ "$HOST_DIR" == "vm1-entry" ]]; then
++    install -m 700 -o root -g root /home/vagrant/mashup-score.py "$BASE/mashup-score.py"
++    rm -f /home/vagrant/mashup-score.py
++fi
++
++# Install progress display and the prompt hook on every VM.
++install -m 755 -o root -g root /home/vagrant/mashup-progress.py /usr/bin/mashup-progress
++install -m 644 -o root -g root /home/vagrant/mashup-progress-profile.sh /etc/profile.d/zz-christmas-mashup-progress.sh
++rm -f /home/vagrant/mashup-progress.py /home/vagrant/mashup-progress-profile.sh
+diff --git a/infrastructure/provisioning/vm1.sh b/infrastructure/provisioning/vm1.sh
+index c3adb8c..9072b4f 100644
+--- a/infrastructure/provisioning/vm1.sh
++++ b/infrastructure/provisioning/vm1.sh
+@@ -56,6 +56,10 @@ nmcli connection add \
+ 
+ nmcli connection up "${PROFILE}"
+ 
++# Store the expected router address for the discovery checker.
++printf '%s\n' '192.168.56.201' > /usr/local/libexec/ny-checks/router.expected
++chmod 600 /usr/local/libexec/ny-checks/router.expected
++
+ # Налаштування під окремі завдання
+ bash /vagrant/provisioning/change-ip-setup.sh
+ bash /vagrant/provisioning/dak-router-setup.sh
