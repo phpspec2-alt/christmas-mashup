@@ -11,5 +11,5 @@ __pycache__/
 .~lock.*#
 project-source.txt
 tests-vital.txt
-christmas-mashup-shell.ova
 VM-Exports/
+*.ova
