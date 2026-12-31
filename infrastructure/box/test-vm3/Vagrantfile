@@ -1,0 +1,11 @@
+Vagrant.configure("2") do |config|
+  config.vm.define "test-vm3" do |t|
+    t.vm.box = "christmas-mashup/ol9-percona-mysql84"
+    t.vm.hostname = "test-vm3"
+    t.vm.synced_folder ".", "/vagrant", disabled: true
+    t.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+  end
+end

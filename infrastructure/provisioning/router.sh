@@ -125,9 +125,13 @@ echo "lab_net1: ${NET1_IFACE} (${LAB_NET1_MAC})"
 echo "lab_net2: ${NET2_IFACE} (${LAB_NET2_MAC})"
 
 # Клієнт MySQL для завдання christmas-db та mysql_my_cnf
+# Клієнт MySQL має бути в образі christmas-mashup/ol9-mysql-client.
+# dnf лишається запасним варіантом, але його спрацювання видно в логу.
 if ! command -v mysql &>/dev/null; then
+    echo "WARNING: клієнт MySQL відсутній в образі christmas-mashup/ol9-mysql-client, використовуємо fallback через dnf" >&2
     dnf install -y mysql 2>/dev/null || dnf install -y mariadb
 fi
+command -v mysql >/dev/null || { echo "ERROR: клієнт MySQL недоступний після fallback" >&2; exit 1; }
 
 bash /vagrant/provisioning/mysql-my-cnf.sh
 

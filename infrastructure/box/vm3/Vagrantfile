@@ -1,0 +1,31 @@
+# збірка: oraclelinux/9 + percona-server-server, без provisioning квесту
+Vagrant.configure("2") do |config|
+  config.vm.define "build-vm3" do |build|
+    build.vm.box = "oraclelinux/9"
+    build.vm.box_url = "https://oracle.github.io/vagrant-projects/boxes/oraclelinux/9.json"
+    build.vm.hostname = "ol9-percona-build"
+    build.vm.synced_folder ".", "/vagrant", disabled: true
+
+    build.vm.provider "virtualbox" do |vb|
+      vb.memory = 2048
+      vb.cpus = 2
+    end
+
+    build.vm.provision "shell", privileged: true, inline: <<-SHELL
+    set -euo pipefail
+    if ! rpm -q percona-release &>/dev/null; then
+    dnf install -y https://repo.percona.com/yum/percona-release-latest.noarch.rpm
+    fi
+    percona-release setup -y ps-84-lts
+    dnf install -y percona-server-server percona-server-client
+    systemctl disable mysqld 2>/dev/null || true
+    rm -rf /var/lib/mysql/*
+    rm -f /var/log/mysqld.log
+    dnf clean all
+    rm -rf /var/cache/dnf/*
+    truncate -s 0 /etc/machine-id
+    rm -f /etc/ssh/ssh_host_*
+    rm -f /root/.bash_history
+        SHELL
+    end
+  end
