@@ -1,0 +1,22 @@
+[Unit]
+Description=Mashup local grading HTTP endpoint
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/mashup-http.conf
+ExecStart=/usr/bin/python3 /usr/local/libexec/mashup-http.py ${MASHUP_BIND_ADDRESS} ${MASHUP_ROLE}
+DynamicUser=yes
+RuntimeDirectory=mashup-summary
+RuntimeDirectoryMode=0755
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+CapabilityBoundingSet=
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

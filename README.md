@@ -45,6 +45,8 @@ cd christmas-mashup
 git pull
 cd infrastructure
 vagrant destroy -f
+# Передача паролів юзерів для БД на ВМ3
+set -a; source .env.local; set +a
 vagrant up
 ```
 ### Процедура використання гілки розробки

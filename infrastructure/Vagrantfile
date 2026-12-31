@@ -10,14 +10,22 @@ Vagrant.configure("2") do |config|
 
   # Перевірки, які доставляються на кожну ВМ (ключ — назва define, значення — hostname і список перевірок)
   machines = {
-    "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh"] },
-    "router" => { hostname: "router", checks: ["db-access.sh", "easter-eggs.sh", "router-discovery-login.sh", "mysql-my-cnf.sh"] },
-    "vm3"    => { hostname: "vm3-target", checks: ["mysql-my-cnf.sh", "christmas-db.sh"] },
+    "vm1"    => { hostname: "vm1-entry",   checks: ["etc-services.sh", "change-ip.sh", "router-discovery.sh", "ip-function.sh"] },
+    "router" => { hostname: "router", checks: ["db-access.sh", "easter-snow.sh", "easter-reindeer.sh", "easter-network-reset.sh", "easter-countdown.sh", "router-discovery-login.sh", "mysql-my-cnf.sh", "ip-function.sh"] },
+    "vm3"    => { hostname: "vm3-target", checks: ["christmas-db.sh", "ip-function.sh"] },
     }
 
   machines.each do |name, cfg|
     config.vm.define name do |vm|
       vm.vm.hostname = cfg[:hostname]
+
+      if name == "router"
+        # Локальний образ з клієнтом MySQL, box_url не потрібен
+        vm.vm.box = "christmas-mashup/ol9-mysql-client"
+      end
+      if name == "vm3"
+        vm.vm.box = "christmas-mashup/ol9-percona-mysql84"
+      end
 
       # Для vm3 вимикаємо стандартну спільну папку /vagrant
       vm.vm.synced_folder ".", "/vagrant", disabled: true if name == "vm3"
@@ -41,22 +49,40 @@ Vagrant.configure("2") do |config|
           ip: "192.168.56.201",
           netmask: "255.255.255.128",
           virtualbox__intnet: "lab_net1",
-          mac: "020000000201"
+          mac: "020000000201",
+          nic_type: "virtio"
         vm.vm.network "private_network",
           ip: "192.168.57.1",
           netmask: "255.255.255.128",
           virtualbox__intnet: "lab_net2",
-          mac: "020000000202"
+          mac: "020000000202",
+          nic_type: "virtio"
       when "vm3"
         vm.vm.network "private_network",
           ip: "192.168.57.10",
           netmask: "255.255.255.128",
           virtualbox__intnet: "lab_net2",
-          mac: "020000000302"
+          mac: "020000000302",
+          nic_type: "virtio"
       end
 
       # Доставка run-checks.sh на кожну ВМ
       vm.vm.provision "file", source: File.join(CHECKS_DIR, "run-checks.sh"), destination: "/home/vagrant/run-checks.sh"
+
+      # Install the local grading reporter on every VM.
+      %w[save-report.sh mashup-report.service mashup-report.timer mashup-progress.py mashup-progress-profile.sh].each do |file|
+        vm.vm.provision "file", source: File.join(CHECKS_DIR, file), destination: "/home/vagrant/#{file}"
+      end
+
+      if name == "router" || name == "vm3"
+        %w[mashup-http.py mashup-http.service].each do |file|
+          vm.vm.provision "file", source: File.join(CHECKS_DIR, file), destination: "/home/vagrant/#{file}"
+        end
+      end
+
+      if name == "vm1"
+        vm.vm.provision "file", source: File.join(CHECKS_DIR, "mashup-score.py"), destination: "/home/vagrant/mashup-score.py"
+      end
 
       # Доставка перевірок, призначених саме цій ВМ
       cfg[:checks].each do |check|

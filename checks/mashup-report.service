@@ -1,0 +1,6 @@
+[Unit]
+Description=Collect local mashup check results
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/ny-checks/save-report.sh

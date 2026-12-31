@@ -1,0 +1,11 @@
+[Unit]
+Description=Refresh local mashup check results every 15 seconds
+
+[Timer]
+OnBootSec=15s
+OnUnitInactiveSec=15s
+AccuracySec=1s
+Unit=mashup-report.service
+
+[Install]
+WantedBy=timers.target
