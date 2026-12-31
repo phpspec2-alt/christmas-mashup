@@ -70,3 +70,31 @@ git checkout review/grading-revised
 ```bash
 git pull
 ```
+
+### Збірка базових боксів
+
+Два бокси збираються окремо і підключаються до квесту через `infrastructure/Vagrantfile`. Вони містять лише те, що не змінюється від завдання до завдання: пакети, без налаштованої бази й користувачів.
+
+| Бокс | Ім'я в Vagrant | Вміст | Скрипт збірки |
+|---|---|---|---|
+| Router | `christmas-mashup/ol9-mysql-client` | клієнт MySQL 8.0 | `infrastructure/box/router/build.sh` |
+| VM3 | `christmas-mashup/ol9-percona-mysql84` | Percona Server 8.4 (порожня база, сервіс вимкнений) | `infrastructure/box/vm3/build.sh` |
+
+Запуск (з будь-якого місця проєкту, скрипт сам переходить у потрібний каталог):
+
+```bash
+bash infrastructure/box/router/build.sh
+bash infrastructure/box/vm3/build.sh
+```
+
+Збірка піднімає тимчасову ВМ `build-router` або `build-vm3`, перевіряє вміст, пакує її в `.box`, реєструє в Vagrant і знищує тимчасову ВМ. Образ Percona важить близько 600 МБ, тому його краще збирати один раз і не запускати без потреби.
+
+Перевірити, що бокс зареєстровано:
+
+```bash
+vagrant box list
+```
+
+Очікувати `christmas-mashup/ol9-mysql-client` і `christmas-mashup/ol9-percona-mysql84`.
+
+Налаштування бази (`celebrations`, користувачі `dbuser` і `greeting_init`, паролі) виконує `infrastructure/provisioning/mysql-db-setup.sh` під час `vagrant up` для `vm3`. Паролі беруться з `infrastructure/.env.local`, який лежить у репозиторії, тож перед `vagrant up` або `vagrant provision vm3` завантажте його.
