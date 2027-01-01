@@ -13,3 +13,4 @@ project-source.txt
 tests-vital.txt
 VM-Exports/
 *.ova
+rpm-cache/
