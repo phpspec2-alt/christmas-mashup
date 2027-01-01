@@ -43,11 +43,11 @@ cat > /etc/profile.d/zz-christmas-mashup-aliases.sh <<'EOF'
 # Новорічні аліаси (лише для student в інтерактивних сесіях)
 [[ $- == *i* && "$(id -un)" == "student" ]] || return 0
 
-alias ls='echo "Хочеш знайти подарунок? Шукай краще!" >&2; ls'
-alias clear='clear; echo "Від Санти нічого не приховаєш!" >&2'
-alias pwd='echo "Ти заблукав? Навіть GPS не допоможе!" >&2; pwd'
-alias whoami='echo "Ельф на випробувальному терміні" >&2; whoami'
-alias df='echo "Місце для подарунків ще є?" >&2; df -h'
+alias ls='echo -e "\e[32m🎄 Хочеш знайти подарунок? Шукай краще! 🎁🎄\e[0m" >&2; ls'
+alias clear='clear; echo -e "\e[31mВід Санти нічого не приховаєш! 🎅👀\e[0m" >&2'
+alias pwd='echo -e "\e[33mТи заблукав? Навіть GPS не допоможе! 🧭🗺️\e[0m" >&2; pwd'
+alias whoami='echo -e "\e[35mЕльф на випробувальному терміні 🧝🎄\e[0m" >&2; whoami'
+alias df='echo -e "\e[36mМісце для подарунків ще є? 🎁📦\e[0m" >&2; df -h'
 EOF
 chmod 0644 /etc/profile.d/zz-christmas-mashup-aliases.sh
 
