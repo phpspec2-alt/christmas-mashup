@@ -29,7 +29,7 @@ ps() {
 
     command ps "$@"
     if (( all && $# > 0 )) && [[ "$letters" == *[ae]* ]]; then
-        printf '\e[33mНавіть тролі знають не лише одну команду!\e[0m\n' >&2
+        echo -e "\e[35mНавіть тролі знають не лише одну команду! 🧌🎄\e[0m" >&2
     fi
 }
 # <<< christmas-mashup: ps-easter-egg <<<
