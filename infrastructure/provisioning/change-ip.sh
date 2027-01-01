@@ -5,7 +5,7 @@ set -euo pipefail
 LAB_MAC="02:00:00:00:01:01"
 SUBNET_PREFIX="192.168.56"
 # Адреси вузлів лабораторії, які не можна займати випадково
-RESERVED=(0 1 10 20 100 201 205 255)
+RESERVED=(0 255)
 
 IFACE=""
 for path in /sys/class/net/*; do
