@@ -26,10 +26,11 @@ ps() {
             break
         fi
     done
-    if (( all && $# > 0 )) && [[ "$letters" == *[ae]* ]]; then
-        echo "Навіть тролі знають не лише одну команду!" >&2
-    fi
+
     command ps "$@"
+    if (( all && $# > 0 )) && [[ "$letters" == *[ae]* ]]; then
+        printf '\e[33mНавіть тролі знають не лише одну команду!\e[0m\n' >&2
+    fi
 }
 # <<< christmas-mashup: ps-easter-egg <<<
 BLOCK
